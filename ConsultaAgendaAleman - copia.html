@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Turnos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .app-shell {
+            max-width: 1200px;
+        }
+
+        .listbox {
+            min-height: 320px;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+<div class="container py-4 app-shell">
+    <div id="loginView" class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="mb-3 text-center">Ingreso</h3>
+                    <p class="text-muted text-center mb-4">Ingrese su usuario y clave para consultar turnos.</p>
+
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="usuarioInput" class="form-label">Usuario</label>
+                            <input id="usuarioInput" class="form-control" type="text" autocomplete="username" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="claveInput" class="form-label">Clave</label>
+                            <input id="claveInput" class="form-control" type="password" autocomplete="current-password" required>
+                        </div>
+
+                        <div id="loginMensaje"></div>
+
+                        <button id="btnLogin" type="submit" class="btn btn-primary w-100">Ingresar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="appView" class="d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="mb-1">Agenda Hospital Aleman</h3>
+                <div class="text-muted small">Consulta de turnos y configuracion de favoritos</div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <span id="usuarioActual" class="text-muted small"></span>
+                <button id="btnSalir" class="btn btn-outline-secondary">Salir</button>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="principal-tab" data-bs-toggle="tab" data-bs-target="#principal-pane" type="button" role="tab">
+                    Principal
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="cobertura-tab" data-bs-toggle="tab" data-bs-target="#cobertura-pane" type="button" role="tab">
+                    Cobertura
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="consultar-tab" data-bs-toggle="tab" data-bs-target="#consultar-pane" type="button" role="tab">
+                    Consultar
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="configurar-tab" data-bs-toggle="tab" data-bs-target="#configurar-pane" type="button" role="tab">
+                    Configurar
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="logs-tab" data-bs-toggle="tab" data-bs-target="#logs-pane" type="button" role="tab">
+                    Logs
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="principal-pane" role="tabpanel" tabindex="0">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Turnos agendados</h4>
+                        <button id="btnRefrescarAgendados" class="btn btn-outline-primary btn-sm">Refrescar</button>
+                    </div>
+                    <div id="principalResultado"></div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="cobertura-pane" role="tabpanel" tabindex="0">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Cobertura</h4>
+                        <button id="btnRefrescarCobertura" class="btn btn-outline-primary btn-sm">Refrescar</button>
+                    </div>
+                    <div id="coberturaResultado"></div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="consultar-pane" role="tabpanel" tabindex="0">
+                <div class="card p-3 mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Especialidad favorita</label>
+                            <select id="especialidadSelect" class="form-select">
+                                <option value="">Seleccione...</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Profesional</label>
+                            <select id="profesionalSelect" class="form-select">
+                                <option value="">Seleccione especialidad...</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Mes</label>
+                            <select id="mesSelect" class="form-select"></select>
+                        </div>
+
+                        <div class="col-md-12 d-flex align-items-end">
+                            <button class="btn btn-primary w-100" id="btnConsultar">Consultar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultado"></div>
+            </div>
+
+            <div class="tab-pane fade" id="configurar-pane" role="tabpanel" tabindex="0">
+                <div class="card p-3">
+                    <div class="row g-4 align-items-start">
+                        <div class="col-md-5">
+                            <label class="form-label">Especialidades</label>
+                            <select id="configEspecialidadSelect" class="form-select listbox" size="14"></select>
+                        </div>
+
+                        <div class="col-md-2 d-flex flex-column justify-content-center gap-2">
+                            <button id="btnAgregarFavorito" class="btn btn-primary">Agregar &gt;&gt;</button>
+                            <button id="btnQuitarFavorito" class="btn btn-outline-danger">&lt;&lt; Quitar</button>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label">Favoritos</label>
+                            <select id="favoritosSelect" class="form-select listbox" size="14"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="logs-pane" role="tabpanel" tabindex="0">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Logs locales</h4>
+                        <button id="btnRefrescarLogs" class="btn btn-outline-primary btn-sm">Refrescar</button>
+                    </div>
+                    <div id="logsResultado"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const SERVICIO_LOGIN = "https://www.hospitalaleman.com/tuportal/api/auth/login";
+    const SERVICIO_TURNOS = "https://www.hospitalaleman.com/tuportal/api/turnos/turnosDisponiblesMes";
+    const SERVICIO_ESPECIALIDADES = "https://www.hospitalaleman.com/tuportal/api/referencias/agenda/datosProfesionalEspecialidad";
+    const SERVICIO_SELECCIONAR_TURNO = "https://www.hospitalaleman.com/tuportal/api/alertas/seleccionarTurno";
+    const SERVICIO_ASIGNAR_TURNO = "https://www.hospitalaleman.com/tuportal/api/turnos/asignar";
+    const SERVICIO_COBERTURA = "https://www.hospitalaleman.com/tuportal/api/usuarios/pacientes";
+    const SERVICIO_AGENDADOS = "https://www.hospitalaleman.com/tuportal/api/turnos/agendados";
+    const SERVICIO_CANCELAR_ALERTA = "https://www.hospitalaleman.com/tuportal/api/alertas/cancelarTurno";
+    const SERVICIO_CANCELAR_TURNO_BASE = "https://www.hospitalaleman.com/tuportal/api/turnos";
+    const SERVICIO_WHITELIST = "https://rpfudzrcexgazwmhdewi.supabase.co/rest/v1/WhiteListAgenda";
+    const SUPABASE_API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwZnVkenJjZXhnYXp3bWhkZXdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0MjI0NDEsImV4cCI6MjA4ODk5ODQ0MX0.Saxrbh3W7_VwpSThx-8fYYhOgwaxOFSkfkyEnAm3uTM";
+
+    const STORAGE_CREDENCIALES = "agendaHospitalCredenciales";
+    const STORAGE_SESION = "agendaHospitalSesion";
+    const STORAGE_FAVORITOS = "agendaHospitalEspecialidadesFavoritas";
+    const STORAGE_LOGS = "agendaHospitalLogs";
+    const STORAGE_COBERTURA = "agendaHospitalCobertura";
+    const STORAGE_AGENDADOS = "agendaHospitalAgendados";
+
+    const MESES_ABREVIADOS = {
+        ENE: "01",
+        FEB: "02",
+        MAR: "03",
+        ABR: "04",
+        MAY: "05",
+        JUN: "06",
+        JUL: "07",
+        AGO: "08",
+        SEP: "09",
+        OCT: "10",
+        NOV: "11",
+        DIC: "12"
+    };
+
+    let listaProfesionales = [];
+    let listaEspecialidades = [];
+    let ultimaConsulta = {
+        resultados: [],
+        requestBody: null,
+        especialidadTexto: ""
+    };
+
+    function jwtExpirado(token) {
+        try {
+            const payload = JSON.parse(atob(token.split(".")[1]));
+            return Date.now() >= payload.exp * 1000;
+        } catch {
+            return true;
+        }
+    }
+
+    function leerJsonStorage(key, defaultValue) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : defaultValue;
+        } catch {
+            return defaultValue;
+        }
+    }
+
+    function guardarJsonStorage(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function obtenerSesion() {
+        return leerJsonStorage(STORAGE_SESION, null);
+    }
+
+    function guardarSesion(sesion) {
+        guardarJsonStorage(STORAGE_SESION, sesion);
+    }
+
+    function limpiarSesion() {
+        localStorage.removeItem(STORAGE_SESION);
+    }
+
+    function obtenerCredenciales() {
+        return leerJsonStorage(STORAGE_CREDENCIALES, null);
+    }
+
+    function guardarCredenciales(usuario, password) {
+        guardarJsonStorage(STORAGE_CREDENCIALES, { usuario, password });
+    }
+
+    function limpiarCredenciales() {
+        localStorage.removeItem(STORAGE_CREDENCIALES);
+    }
+
+    function obtenerFavoritos() {
+        return leerJsonStorage(STORAGE_FAVORITOS, []);
+    }
+
+    function guardarFavoritos(favoritos) {
+        guardarJsonStorage(STORAGE_FAVORITOS, favoritos);
+    }
+
+    function obtenerCoberturas() {
+        return leerJsonStorage(STORAGE_COBERTURA, []);
+    }
+
+    function guardarCoberturas(coberturas) {
+        guardarJsonStorage(STORAGE_COBERTURA, coberturas);
+    }
+
+    function limpiarCoberturas() {
+        localStorage.removeItem(STORAGE_COBERTURA);
+    }
+
+    function obtenerCoberturaActual() {
+        const coberturas = obtenerCoberturas();
+        if (!Array.isArray(coberturas) || !coberturas.length) {
+            throw new Error("No se encontro cobertura para el paciente.");
+        }
+
+        return coberturas[0];
+    }
+
+    function obtenerAgendados() {
+        return leerJsonStorage(STORAGE_AGENDADOS, []);
+    }
+
+    function guardarAgendados(agendados) {
+        guardarJsonStorage(STORAGE_AGENDADOS, agendados);
+    }
+
+    function limpiarAgendados() {
+        localStorage.removeItem(STORAGE_AGENDADOS);
+    }
+
+    function obtenerLogs() {
+        return leerJsonStorage(STORAGE_LOGS, []);
+    }
+
+    function guardarLog(entry) {
+        const logs = obtenerLogs();
+        logs.push(entry);
+        guardarJsonStorage(STORAGE_LOGS, logs);
+    }
+
+    function setLoginMensaje(message, type) {
+        const container = document.getElementById("loginMensaje");
+        if (!message) {
+            container.innerHTML = "";
+            return;
+        }
+
+        container.innerHTML = `<div class="alert alert-${type} py-2">${message}</div>`;
+    }
+
+    function setResultado(message, type) {
+        document.getElementById("resultado").innerHTML =
+            `<div class="alert alert-${type}">${message}</div>`;
+    }
+
+    function setPrincipalResultado(message, type) {
+        document.getElementById("principalResultado").innerHTML =
+            `<div class="alert alert-${type}">${message}</div>`;
+    }
+
+    function setCoberturaResultado(message, type) {
+        document.getElementById("coberturaResultado").innerHTML =
+            `<div class="alert alert-${type}">${message}</div>`;
+    }
+
+    function setLogsResultado(message, type) {
+        document.getElementById("logsResultado").innerHTML =
+            `<div class="alert alert-${type}">${message}</div>`;
+    }
+
+    function actualizarUsuarioActual() {
+        const sesion = obtenerSesion();
+        document.getElementById("usuarioActual").textContent =
+            sesion && sesion.usuario ? `Usuario: ${sesion.usuario}` : "";
+    }
+
+    function obtenerPacienteActual() {
+        const sesion = obtenerSesion();
+        const paciente = sesion?.portales?.["pacientes-externos"];
+        if (!paciente) {
+            throw new Error("No se encontro la informacion del paciente en la sesion.");
+        }
+
+        return paciente;
+    }
+
+    function headersConToken(token) {
+        return {
+            "Content-Type": "application/json",
+            "Application": "portal-tyt",
+            "Authorization": "Bearer " + token
+        };
+    }
+
+    async function parsearRespuesta(resp) {
+        const texto = await resp.text();
+        if (!texto) {
+            return null;
+        }
+
+        try {
+            return JSON.parse(texto);
+        } catch {
+            return texto;
+        }
+    }
+
+    function debeLoguearLlamada(url) {
+        return ![
+            SERVICIO_ESPECIALIDADES,
+            SERVICIO_TURNOS,
+            SERVICIO_AGENDADOS
+        ].some(endpoint => url.startsWith(endpoint)) && !url.includes("/cobertura");
+    }
+
+    async function llamarApi(url, options, logData) {
+        const response = await fetch(url, options);
+        const responseData = await parsearRespuesta(response);
+
+        if (debeLoguearLlamada(url)) {
+            guardarLog({
+                fecha: new Date().toISOString(),
+                endpoint: url,
+                metodo: options.method || "GET",
+                request: logData,
+                response: responseData,
+                status: response.status,
+                ok: response.ok
+            });
+        }
+
+        if (!response.ok) {
+            const message = responseData?.message || responseData?.mensaje || "Error en la llamada al servicio.";
+            throw new Error(message);
+        }
+
+        return responseData;
+    }
+
+    async function verificarWhitelist(dni) {
+        const dniNumero = Number(dni);
+        if (!Number.isFinite(dniNumero)) {
+            throw new Error("Ingrese un DNI valido.");
+        }
+
+        const url = `${SERVICIO_WHITELIST}?dni=eq.${encodeURIComponent(dniNumero)}`;
+        const data = await llamarApi(url, {
+            method: "GET",
+            headers: {
+                apikey: SUPABASE_API_KEY,
+                Authorization: `Bearer ${SUPABASE_API_KEY}`
+            }
+        }, { dni: dniNumero });
+
+        if (!Array.isArray(data) || !data.some(item => Number(item.dni) === dniNumero)) {
+            throw new Error("Consulte al administrador para que habilite el dni.");
+        }
+
+        return true;
+    }
+
+    async function login(usuario, password) {
+        const body = {
+            usuario,
+            password,
+            dispositivoId: "WEB",
+            tipoDispositivo: navigator.userAgent || "Browser"
+        };
+
+        const logBody = {
+            ...body,
+            password: "[REDACTED]"
+        };
+
+        const data = await llamarApi(SERVICIO_LOGIN, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Application": "portal-tyt"
+            },
+            body: JSON.stringify(body)
+        }, logBody);
+
+        if (!data || !data.token) {
+            throw new Error(data?.message || "No fue posible iniciar sesion.");
+        }
+
+        guardarSesion(data);
+        return data;
+    }
+
+    async function asegurarSesion() {
+        let sesion = obtenerSesion();
+        if (sesion && sesion.token && !jwtExpirado(sesion.token)) {
+            return sesion;
+        }
+
+        const credenciales = obtenerCredenciales();
+        if (!credenciales || !credenciales.usuario || !credenciales.password) {
+            throw new Error("Debe iniciar sesion.");
+        }
+
+        sesion = await login(credenciales.usuario, credenciales.password);
+        return sesion;
+    }
+
+    function normalizarEspecialidades(items) {
+        const map = new Map();
+
+        for (const item of items) {
+            const key = `${item.codAcme}-${item.codInstancia}`;
+            if (!map.has(key)) {
+                map.set(key, {
+                    id: key,
+                    especialidad: item.especialidad,
+                    codAcme: item.codAcme,
+                    codInstancia: item.codInstancia
+                });
+            }
+        }
+
+        return [...map.values()].sort((a, b) => a.especialidad.localeCompare(b.especialidad));
+    }
+
+    async function cargarEspecialidades() {
+        const sesion = await asegurarSesion();
+        const data = await llamarApi(SERVICIO_ESPECIALIDADES, {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + sesion.token,
+                "Application": "portal-tyt"
+            }
+        }, null);
+
+        listaProfesionales = Array.isArray(data) ? data : [];
+        listaEspecialidades = normalizarEspecialidades(listaProfesionales);
+    }
+
+    async function cargarCoberturas() {
+        const sesion = await asegurarSesion();
+        const paciente = obtenerPacienteActual();
+        const data = await llamarApi(`${SERVICIO_COBERTURA}/${paciente.paciente}/cobertura`, {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + sesion.token,
+                "Application": "portal-tyt"
+            }
+        }, null);
+
+        const coberturas = Array.isArray(data) ? data : [];
+        guardarCoberturas(coberturas);
+        return coberturas;
+    }
+
+    async function cargarAgendados() {
+        const sesion = await asegurarSesion();
+        const paciente = obtenerPacienteActual();
+        const body = { paciente: Number(paciente.paciente) };
+        const data = await llamarApi(SERVICIO_AGENDADOS, {
+            method: "POST",
+            headers: headersConToken(sesion.token),
+            body: JSON.stringify(body)
+        }, body);
+
+        const agendados = Array.isArray(data) ? data : [];
+        guardarAgendados(agendados);
+        return agendados;
+    }
+
+    function renderMeses() {
+        const mesSelect = document.getElementById("mesSelect");
+        const hoy = new Date();
+        const meses = [];
+        const nombresMeses = [
+            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+        ];
+
+        for (let i = 0; i < 12; i++) {
+            const fecha = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1);
+            const dia = String(fecha.getDate()).padStart(2, "0");
+            const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+            const anio = fecha.getFullYear();
+            meses.push({
+                value: `${dia}${mes}${anio}`,
+                label: `${nombresMeses[fecha.getMonth()]} ${anio}`
+            });
+        }
+
+        mesSelect.innerHTML = meses.map((mes, index) =>
+            `<option value="${mes.value}" ${index === 0 ? "selected" : ""}>${mes.label}</option>`
+        ).join("");
+    }
+
+    function renderConfigEspecialidades() {
+        const select = document.getElementById("configEspecialidadSelect");
+        select.innerHTML = listaEspecialidades.map(item =>
+            `<option value="${item.id}">${item.especialidad}</option>`
+        ).join("");
+    }
+
+    function renderFavoritos() {
+        const favoritosIds = obtenerFavoritos();
+        const favoritos = favoritosIds
+            .map(id => listaEspecialidades.find(item => item.id === id))
+            .filter(Boolean);
+
+        const favoritosSelect = document.getElementById("favoritosSelect");
+        favoritosSelect.innerHTML = favoritos.length
+            ? favoritos.map(item => `<option value="${item.id}">${item.especialidad}</option>`).join("")
+            : `<option value="">Sin favoritos</option>`;
+
+        const consultaSelect = document.getElementById("especialidadSelect");
+        consultaSelect.innerHTML = favoritos.length
+            ? `<option value="">Seleccione...</option>${favoritos.map(item =>
+                `<option value="${item.id}">${item.especialidad}</option>`
+            ).join("")}`
+            : `<option value="">No hay favoritos configurados</option>`;
+
+        document.getElementById("profesionalSelect").innerHTML =
+            `<option value="">Seleccione especialidad...</option>`;
+    }
+
+    function renderCobertura() {
+        const coberturas = obtenerCoberturas();
+        if (!coberturas.length) {
+            setCoberturaResultado("No hay coberturas disponibles.", "warning");
+            return;
+        }
+
+        let html = `
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Institucion</th>
+                    <th>Plan</th>
+                    <th>Credencial</th>
+                    <th>Numero</th>
+                    <th>Id Institucion</th>
+                    <th>Activo Amb</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+        coberturas.forEach(item => {
+            html += `
+            <tr>
+                <td>${item.institucion ?? ""}</td>
+                <td>${item.plan ?? ""}</td>
+                <td>${item.credencial ?? ""}</td>
+                <td>${item.numero ?? ""}</td>
+                <td>${item.idInstitucion ?? ""}</td>
+                <td>${item.activo_amb ?? ""}</td>
+            </tr>`;
+        });
+
+        html += "</tbody></table>";
+        document.getElementById("coberturaResultado").innerHTML = html;
+    }
+
+    function renderAgendados() {
+        const agendados = obtenerAgendados();
+        if (!agendados.length) {
+            setPrincipalResultado("No hay turnos agendados.", "warning");
+            return;
+        }
+
+        let html = `
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Profesional</th>
+                    <th>Especialidad</th>
+                    <th>Lugar</th>
+                    <th>Direccion</th>
+                    <th>Accion</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+        agendados.forEach((item, index) => {
+            html += `
+            <tr>
+                <td>${item.fecha ?? ""}</td>
+                <td>${item.hora ?? ""}</td>
+                <td>${item.nombreAgenda ?? ""}</td>
+                <td>${item.especialidad ?? ""}</td>
+                <td>${item.lugarAtencion ?? ""}</td>
+                <td>${item.direccion ?? ""}</td>
+                <td><button class="btn btn-sm btn-outline-danger" data-action="cancelar" data-index="${index}">Cancelar</button></td>
+            </tr>`;
+        });
+
+        html += "</tbody></table>";
+        document.getElementById("principalResultado").innerHTML = html;
+    }
+
+    function renderLogs() {
+        const logs = [...obtenerLogs()].reverse();
+        if (!logs.length) {
+            setLogsResultado("No hay logs guardados en localStorage.", "warning");
+            return;
+        }
+
+        const html = logs.map((log, index) => `
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong>#${logs.length - index} ${log.metodo ?? ""} ${log.endpoint ?? ""}</strong>
+                        <span class="badge ${log.ok ? "text-bg-success" : "text-bg-danger"}">${log.status ?? "-"}</span>
+                    </div>
+                    <div class="small text-muted mb-2">${log.fecha ?? ""}</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Request</label>
+                            <pre class="bg-light border rounded p-2 small mb-0" style="white-space: pre-wrap;">${JSON.stringify(log.request, null, 2)}</pre>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Response</label>
+                            <pre class="bg-light border rounded p-2 small mb-0" style="white-space: pre-wrap;">${JSON.stringify(log.response, null, 2)}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+
+        document.getElementById("logsResultado").innerHTML = html;
+    }
+
+    function cargarProfesionalesPorEspecialidad() {
+        const value = document.getElementById("especialidadSelect").value;
+        const profesionalSelect = document.getElementById("profesionalSelect");
+
+        if (!value) {
+            profesionalSelect.innerHTML = `<option value="">Seleccione especialidad...</option>`;
+            return;
+        }
+
+        const [codAcme, codInstancia] = value.split("-");
+        const filtrados = listaProfesionales.filter(p =>
+            String(p.codAcme) === codAcme && String(p.codInstancia) === codInstancia
+        );
+
+        profesionalSelect.innerHTML = `<option value="">Todos</option>`;
+        profesionalSelect.innerHTML += filtrados.map(p =>
+            `<option value="${p.agendaId}">${p.descripcion}</option>`
+        ).join("");
+    }
+
+    function armarBodyConsulta(fecha, especialidadValue, agendaId) {
+        const [codAcme, codInstancia] = especialidadValue.split("-");
+        return {
+            codAcme: Number(codAcme),
+            codInstancia: Number(codInstancia),
+            agendaId: agendaId ? Number(agendaId) : null,
+            fecha,
+            paciente: 0,
+            tipoArea: "IEC",
+            banda: "O",
+            institucion: 0,
+            plan: 0
+        };
+    }
+
+    async function consultarTurnos(body, token) {
+        const data = await llamarApi(SERVICIO_TURNOS, {
+            method: "POST",
+            headers: headersConToken(token),
+            body: JSON.stringify(body)
+        }, body);
+
+        return Array.isArray(data) ? data : [];
+    }
+
+    function convertirFechaTurno(fechaTexto) {
+        const [dia, mesAbreviado, anioCorto] = String(fechaTexto).trim().toUpperCase().split("-");
+        const mes = MESES_ABREVIADOS[mesAbreviado];
+        if (!dia || !mes || !anioCorto) {
+            throw new Error(`Fecha de turno invalida: ${fechaTexto}`);
+        }
+
+        return {
+            slash: `${dia.padStart(2, "0")}/${mes}/20${anioCorto}`,
+            compacta: `${dia.padStart(2, "0")}${mes}20${anioCorto}`
+        };
+    }
+
+    function convertirFechaAgenda(fechaTexto) {
+        const [dia, mes, anio] = String(fechaTexto).trim().split("/");
+        if (!dia || !mes || !anio) {
+            throw new Error(`Fecha de agenda invalida: ${fechaTexto}`);
+        }
+
+        return {
+            dia: Number(dia),
+            compacta: `${dia.padStart(2, "0")}${mes.padStart(2, "0")}${anio}`
+        };
+    }
+
+    function buildSeleccionarTurnoPayload(turno) {
+        const paciente = obtenerPacienteActual();
+        const cobertura = obtenerCoberturaActual();
+        const fecha = convertirFechaTurno(turno.fecha);
+
+        return {
+            fecha_Turno: fecha.slash,
+            agenda: Number(turno.agendaId),
+            codAcme: Number(ultimaConsulta.requestBody.codAcme),
+            paciente: Number(paciente.paciente),
+            socio: 0,
+            codInstancia: Number(ultimaConsulta.requestBody.codInstancia),
+            edad: Number(paciente.edad),
+            especialidad: ultimaConsulta.especialidadTexto,
+            hora: turno.hora,
+            institu: Number(cobertura.idInstitucion ?? 0),
+            institucion: cobertura.institucion ?? ""
+        };
+    }
+
+    function buildAsignarPayload(turno) {
+        const paciente = obtenerPacienteActual();
+        const fecha = convertirFechaTurno(turno.fecha);
+
+        return {
+            agendaId: Number(turno.agendaId),
+            horarioId: Number(turno.horarioId),
+            duracion: Number(turno.duracion),
+            paciente: Number(paciente.paciente),
+            ambulante: 0,
+            codAcme: Number(ultimaConsulta.requestBody.codAcme),
+            codInstancia: Number(ultimaConsulta.requestBody.codInstancia),
+            desde: `${fecha.compacta} ${turno.hora}`
+        };
+    }
+
+    function buildCancelarAlertaPayload(turno) {
+        const fecha = convertirFechaAgenda(turno.fecha);
+        return {
+            fecha_dia: fecha.dia,
+            fecha_turno: fecha.compacta,
+            hora: turno.hora,
+            agenda: Number(turno.agendaId),
+            codacme: Number(turno.codAcme),
+            paciente: Number(turno.paciente),
+            socio: 0
+        };
+    }
+
+    async function seleccionarTurno(payload, token) {
+        return llamarApi(SERVICIO_SELECCIONAR_TURNO, {
+            method: "POST",
+            headers: headersConToken(token),
+            body: JSON.stringify(payload)
+        }, payload);
+    }
+
+    async function asignarTurno(payload, token) {
+        return llamarApi(SERVICIO_ASIGNAR_TURNO, {
+            method: "POST",
+            headers: headersConToken(token),
+            body: JSON.stringify(payload)
+        }, payload);
+    }
+
+    async function cancelarAlertaTurno(payload, token) {
+        return llamarApi(SERVICIO_CANCELAR_ALERTA, {
+            method: "POST",
+            headers: headersConToken(token),
+            body: JSON.stringify(payload)
+        }, payload);
+    }
+
+    async function cancelarTurno(turnoId, token) {
+        return llamarApi(`${SERVICIO_CANCELAR_TURNO_BASE}/${turnoId}/cancelar`, {
+            method: "POST",
+            headers: headersConToken(token)
+        }, null);
+    }
+
+    function renderGrilla(lista) {
+        if (!lista.length) {
+            setResultado("No hay turnos disponibles.", "warning");
+            return;
+        }
+
+        let html = `
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Medico</th>
+                    <th>Direccion</th>
+                    <th>Duracion</th>
+                    <th>Accion</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+        lista.forEach((item, index) => {
+            html += `
+            <tr>
+                <td>${item.fecha}</td>
+                <td>${item.hora}</td>
+                <td>${item.agendaNombre}</td>
+                <td>${item.direccionAtencion}</td>
+                <td>${item.duracion} min</td>
+                <td><button class="btn btn-sm btn-success" data-action="agendar" data-index="${index}">Agendar</button></td>
+            </tr>`;
+        });
+
+        html += "</tbody></table>";
+        document.getElementById("resultado").innerHTML = html;
+    }
+
+    function mostrarApp() {
+        document.getElementById("loginView").classList.add("d-none");
+        document.getElementById("appView").classList.remove("d-none");
+        actualizarUsuarioActual();
+    }
+
+    function mostrarLogin() {
+        document.getElementById("appView").classList.add("d-none");
+        document.getElementById("loginView").classList.remove("d-none");
+        document.getElementById("loginForm").reset();
+        document.getElementById("resultado").innerHTML = "";
+        document.getElementById("principalResultado").innerHTML = "";
+        document.getElementById("coberturaResultado").innerHTML = "";
+        document.getElementById("logsResultado").innerHTML = "";
+        ultimaConsulta = {
+            resultados: [],
+            requestBody: null,
+            especialidadTexto: ""
+        };
+        setLoginMensaje("", "info");
+    }
+
+    async function inicializarAplicacion() {
+        renderMeses();
+        await cargarEspecialidades();
+        await cargarCoberturas();
+        await cargarAgendados();
+        renderConfigEspecialidades();
+        renderFavoritos();
+        renderCobertura();
+        renderAgendados();
+        renderLogs();
+        mostrarApp();
+    }
+
+    function agregarFavorito() {
+        const selectedId = document.getElementById("configEspecialidadSelect").value;
+        if (!selectedId) {
+            return;
+        }
+
+        const favoritos = obtenerFavoritos();
+        if (!favoritos.includes(selectedId)) {
+            favoritos.push(selectedId);
+            guardarFavoritos(favoritos);
+            renderFavoritos();
+        }
+    }
+
+    function quitarFavorito() {
+        const selectedId = document.getElementById("favoritosSelect").value;
+        if (!selectedId) {
+            return;
+        }
+
+        const favoritos = obtenerFavoritos().filter(id => id !== selectedId);
+        guardarFavoritos(favoritos);
+        renderFavoritos();
+    }
+
+    async function refrescarCobertura() {
+        setCoberturaResultado("Cargando cobertura...", "info");
+        try {
+            await cargarCoberturas();
+            renderCobertura();
+        } catch (error) {
+            setCoberturaResultado(error.message || "No fue posible obtener la cobertura.", "danger");
+        }
+    }
+
+    async function refrescarAgendados() {
+        setPrincipalResultado("Cargando turnos agendados...", "info");
+        try {
+            await cargarAgendados();
+            renderAgendados();
+        } catch (error) {
+            setPrincipalResultado(error.message || "No fue posible obtener los turnos agendados.", "danger");
+        }
+    }
+
+    async function manejarLogin(event) {
+        event.preventDefault();
+
+        const usuario = document.getElementById("usuarioInput").value.trim();
+        const password = document.getElementById("claveInput").value;
+
+        if (!usuario || !password) {
+            setLoginMensaje("Complete usuario y clave.", "warning");
+            return;
+        }
+
+        setLoginMensaje("Validando credenciales...", "info");
+
+        try {
+            await verificarWhitelist(usuario);
+            guardarCredenciales(usuario, password);
+            await login(usuario, password);
+            await inicializarAplicacion();
+            setLoginMensaje("", "info");
+        } catch (error) {
+            limpiarSesion();
+            limpiarCredenciales();
+            limpiarCoberturas();
+            limpiarAgendados();
+            mostrarLogin();
+            setLoginMensaje(error.message || "No fue posible iniciar sesion.", "danger");
+        }
+    }
+
+    async function manejarConsulta() {
+        const fecha = document.getElementById("mesSelect").value;
+        const especialidadSelect = document.getElementById("especialidadSelect");
+        const especialidadValue = especialidadSelect.value;
+        const agendaId = document.getElementById("profesionalSelect").value;
+
+        if (!especialidadValue) {
+            alert("Seleccione una especialidad favorita.");
+            return;
+        }
+
+        setResultado("Consultando...", "info");
+
+        try {
+            const sesion = await asegurarSesion();
+            const body = armarBodyConsulta(fecha, especialidadValue, agendaId);
+            const lista = await consultarTurnos(body, sesion.token);
+
+            ultimaConsulta = {
+                resultados: lista,
+                requestBody: body,
+                especialidadTexto: especialidadSelect.options[especialidadSelect.selectedIndex]?.text || ""
+            };
+
+            renderGrilla(lista);
+        } catch (error) {
+            setResultado(error.message || "No fue posible consultar turnos.", "danger");
+        }
+    }
+
+    async function manejarAgendar(index) {
+        const turno = ultimaConsulta.resultados[index];
+        if (!turno || !ultimaConsulta.requestBody) {
+            setResultado("No se encontro la informacion del turno seleccionado.", "danger");
+            return;
+        }
+
+        try {
+            const sesion = await asegurarSesion();
+            const seleccionPayload = buildSeleccionarTurnoPayload(turno);
+            const seleccionResponse = await seleccionarTurno(seleccionPayload, sesion.token);
+
+            if (seleccionResponse?.validacion !== 1) {
+                throw new Error("El servicio seleccionarTurno no devolvio una validacion correcta.");
+            }
+
+            const asignarPayload = buildAsignarPayload(turno);
+            const asignarResponse = await asignarTurno(asignarPayload, sesion.token);
+
+            if (asignarResponse?.validacion !== 1) {
+                throw new Error("El servicio asignar no devolvio una validacion correcta.");
+            }
+
+            setResultado(`Turno agendado correctamente. TurnoId: ${asignarResponse.turnoId}.`, "success");
+            await refrescarAgendados();
+        } catch (error) {
+            setResultado(error.message || "No fue posible agendar el turno.", "danger");
+        }
+    }
+
+    async function manejarCancelar(index) {
+        const turnos = obtenerAgendados();
+        const turno = turnos[index];
+        if (!turno) {
+            setPrincipalResultado("No se encontro el turno seleccionado para cancelar.", "danger");
+            return;
+        }
+
+        try {
+            const sesion = await asegurarSesion();
+            const alertaPayload = buildCancelarAlertaPayload(turno);
+            const alertaResponse = await cancelarAlertaTurno(alertaPayload, sesion.token);
+
+            if (alertaResponse?.validacion !== 1) {
+                throw new Error("El servicio cancelarTurno no devolvio una validacion correcta.");
+            }
+
+            const cancelarResponse = await cancelarTurno(turno.turnoId, sesion.token);
+            if (cancelarResponse?.validacion !== 1) {
+                throw new Error("El servicio final de cancelacion no devolvio una validacion correcta.");
+            }
+
+            setPrincipalResultado(`Turno ${turno.turnoId} cancelado correctamente.`, "success");
+            await refrescarAgendados();
+        } catch (error) {
+            setPrincipalResultado(error.message || "No fue posible cancelar el turno.", "danger");
+        }
+    }
+
+    function manejarClickResultado(event) {
+        const button = event.target.closest('button[data-action="agendar"]');
+        if (!button) {
+            return;
+        }
+
+        const index = Number(button.dataset.index);
+        manejarAgendar(index);
+    }
+
+    function manejarClickPrincipal(event) {
+        const button = event.target.closest('button[data-action="cancelar"]');
+        if (!button) {
+            return;
+        }
+
+        const index = Number(button.dataset.index);
+        manejarCancelar(index);
+    }
+
+    function manejarSalir() {
+        limpiarSesion();
+        limpiarCredenciales();
+        limpiarCoberturas();
+        limpiarAgendados();
+        mostrarLogin();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", manejarLogin);
+    document.getElementById("btnConsultar").addEventListener("click", manejarConsulta);
+    document.getElementById("especialidadSelect").addEventListener("change", cargarProfesionalesPorEspecialidad);
+    document.getElementById("btnAgregarFavorito").addEventListener("click", agregarFavorito);
+    document.getElementById("btnQuitarFavorito").addEventListener("click", quitarFavorito);
+    document.getElementById("btnSalir").addEventListener("click", manejarSalir);
+    document.getElementById("resultado").addEventListener("click", manejarClickResultado);
+    document.getElementById("principalResultado").addEventListener("click", manejarClickPrincipal);
+    document.getElementById("btnRefrescarAgendados").addEventListener("click", refrescarAgendados);
+    document.getElementById("btnRefrescarCobertura").addEventListener("click", refrescarCobertura);
+    document.getElementById("btnRefrescarLogs").addEventListener("click", renderLogs);
+
+    async function init() {
+        renderMeses();
+
+        const credenciales = obtenerCredenciales();
+        if (!credenciales || !credenciales.usuario || !credenciales.password) {
+            mostrarLogin();
+            return;
+        }
+
+        try {
+            await verificarWhitelist(credenciales.usuario);
+            await inicializarAplicacion();
+        } catch (error) {
+            limpiarSesion();
+            limpiarCredenciales();
+            limpiarCoberturas();
+            limpiarAgendados();
+            mostrarLogin();
+            setLoginMensaje(error.message || "La sesion guardada no pudo recuperarse. Vuelva a ingresar.", "warning");
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
